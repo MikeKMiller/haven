@@ -70,8 +70,8 @@ HAven device configs are JSON files stored in the `devices/` folder. Each file d
 | `name` | Human-readable label for this device. |
 | `canvas.width` | Design width in pixels. |
 | `canvas.height` | Design height in pixels. |
-| `default_page` | Page ID to load on startup and return to after inactivity. |
-| `return_to_default` | Seconds of inactivity before returning to `default_page`. Set to `0` or omit to disable. |
+| `default_page` | Page ID to load on startup and return to after inactivity. A `home=` URL parameter overrides it for one screen (see [URL parameter](getting-started.md#url-parameter)). |
+| `return_to_default` | Seconds of inactivity before returning to `default_page` (or to the `home=` page when one is given in the URL). Set to `0` or omit to disable. |
 | `screensaver` | Optional screensaver config (see below). Omit to disable. |
 | `page_nav` | Optional navigation dot styling (see below). |
 | `page_navigation` | Alias for `page_nav`. Same fields. |

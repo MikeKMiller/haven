@@ -73,6 +73,22 @@ The parameter is the filename **without** the `.json` extension. Using `?device=
 
 Omit the parameter entirely to load `devices/default.json`. If that file is missing, HAven shows a help/landing page.
 
+Two optional parameters pick the page:
+
+| Parameter | Effect |
+|-----------|--------|
+| `page=N` | Opens on page `N` instead of `default_page`. HAven keeps this parameter updated as you navigate, so a reload stays on the page you were viewing. |
+| `home=N` | Makes page `N` this screen's home: HAven opens on it and `return_to_default` comes back to it instead of `default_page`. Navigation never changes it. |
+
+`home` lets several screens share one config file and each fall back to its own page. For example, a kitchen tablet and an office tablet can both use `devices/house.json`:
+
+```
+http://your-ha-ip:8123/local/haven/index.html?device=house&home=2
+http://your-ha-ip:8123/local/haven/index.html?device=house&home=4
+```
+
+If both are given, the screen opens on `page` and returns to `home`. Either one is ignored if no page has that ID.
+
 ---
 
 ## How It Works
@@ -169,7 +185,7 @@ A page with `"id": 0` renders as a persistent overlay on top of all other pages.
 
 ### Return to default
 
-`return_to_default` (in the `device` block) sets how many seconds of inactivity before automatically returning to `default_page`. The timer resets on any touch, tap, or swipe. Set to `0` or omit to disable.
+`return_to_default` (in the `device` block) sets how many seconds of inactivity before automatically returning to `default_page`, or to the page given by `home=` in the URL. The timer resets on any touch, tap, or swipe. Set to `0` or omit to disable.
 
 ---
 

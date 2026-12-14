@@ -26,6 +26,7 @@
   var INTERNAL_TIME_ENTITY = 'internal.currentdtm';
   var INTERNAL_PAGE_ENTITY = 'internal.currentpage';
   var returnTimer = null;
+  var homePage = null;             // page from ?home= in the URL; overrides default_page for this screen
   var clockTimer = null;
   var internalTimeTimer = null;
   var screensaverTimer    = null;
@@ -196,16 +197,17 @@
     setupAnimationPauseHook();
     renderPage0();   // persistent overlay - renders once, never cleared
     var startPage = config.device.default_page || 1;
+    // ?home=N gives this screen its own home page: it starts there and
+    // return_to_default comes back to it. Navigation never rewrites it.
+    var homeParam = parseInt(getUrlParam('home'), 10);
+    homePage = (homeParam && pageExists(homeParam)) ? homeParam : null;
+    if (homePage) startPage = homePage;
     var pageParam = parseInt(getUrlParam('page'), 10);
     if (window.HAVEN_OVERRIDE_PAGE !== undefined && window.HAVEN_OVERRIDE_PAGE !== null) {
       console.log('HAven preview: using override page', window.HAVEN_OVERRIDE_PAGE);
       pageParam = parseInt(window.HAVEN_OVERRIDE_PAGE, 10);
     }
-    if (pageParam) {
-      for (var pi = 0; pi < config.pages.length; pi++) {
-        if (config.pages[pi].id === pageParam) { startPage = pageParam; break; }
-      }
-    }
+    if (pageParam && pageExists(pageParam)) startPage = pageParam;
     renderPage(startPage);
     if (!isPreview) connectWebSocket();
     startClock();
@@ -724,6 +726,13 @@
     }
   }
 
+  function pageExists(pageId) {
+    for (var i = 0; i < config.pages.length; i++) {
+      if (config.pages[i].id === pageId) return true;
+    }
+    return false;
+  }
+
   function getNavigablePageIds() {
     if (!config || !config.pages) return [];
     return config.pages
@@ -768,7 +777,7 @@
   function resetReturnTimer() {
     if (returnTimer) clearTimeout(returnTimer);
     var seconds = config.device.return_to_default;
-    var defaultPage = config.device.default_page || 1;
+    var defaultPage = homePage || config.device.default_page || 1;
     if (!seconds || currentPage === defaultPage) return;
 
     returnTimer = setTimeout(function () {
