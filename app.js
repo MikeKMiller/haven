@@ -26,7 +26,7 @@
   var INTERNAL_TIME_ENTITY = 'internal.currentdtm';
   var INTERNAL_PAGE_ENTITY = 'internal.currentpage';
   var returnTimer = null;
-  var homePage = null;             // page from ?home= in the URL; overrides default_page for this screen
+  var homePage = null;             // page from ?home= in the URL (ID or label); overrides default_page for this screen
   var clockTimer = null;
   var internalTimeTimer = null;
   var screensaverTimer    = null;
@@ -197,10 +197,9 @@
     setupAnimationPauseHook();
     renderPage0();   // persistent overlay - renders once, never cleared
     var startPage = config.device.default_page || 1;
-    // ?home=N gives this screen its own home page: it starts there and
-    // return_to_default comes back to it. Navigation never rewrites it.
-    var homeParam = parseInt(getUrlParam('home'), 10);
-    homePage = (homeParam && pageExists(homeParam)) ? homeParam : null;
+    // ?home= (page ID or label) gives this screen its own home page: it starts
+    // there and return_to_default comes back to it. Navigation never rewrites it.
+    homePage = findPageId(getUrlParam('home'));
     if (homePage) startPage = homePage;
     var pageParam = parseInt(getUrlParam('page'), 10);
     if (window.HAVEN_OVERRIDE_PAGE !== undefined && window.HAVEN_OVERRIDE_PAGE !== null) {
@@ -731,6 +730,30 @@
       if (config.pages[i].id === pageId) return true;
     }
     return false;
+  }
+
+  // Resolve a page reference from the URL: a page ID ("4") or a page label
+  // ("office", "Living Room", "living-room"). Labels match ignoring case,
+  // spaces and punctuation. Returns null if nothing matches.
+  function findPageId(ref) {
+    if (ref === null || ref === undefined) return null;
+    ref = String(ref);
+    if (/^\s*\d+\s*$/.test(ref)) {
+      var n = parseInt(ref, 10);
+      return (n && pageExists(n)) ? n : null;
+    }
+    var key = normalizePageLabel(ref);
+    if (!key) return null;
+    for (var i = 0; i < config.pages.length; i++) {
+      var p = config.pages[i];
+      if (p.id !== 0 && p.label !== undefined && p.label !== null &&
+          normalizePageLabel(p.label) === key) return p.id;
+    }
+    return null;
+  }
+
+  function normalizePageLabel(text) {
+    return String(text).toLowerCase().replace(/[^a-z0-9]/g, '');
   }
 
   function getNavigablePageIds() {

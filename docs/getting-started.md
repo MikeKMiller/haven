@@ -78,14 +78,16 @@ Two optional parameters pick the page:
 | Parameter | Effect |
 |-----------|--------|
 | `page=N` | Opens on page `N` instead of `default_page`. HAven keeps this parameter updated as you navigate, so a reload stays on the page you were viewing. |
-| `home=N` | Makes page `N` this screen's home: HAven opens on it and `return_to_default` comes back to it instead of `default_page`. Navigation never changes it. |
+| `home=N` | Makes page `N` this screen's home: HAven opens on it and `return_to_default` comes back to it instead of `default_page`. Navigation never changes it. `N` can be a page ID or a page `label`. |
 
 `home` lets several screens share one config file and each fall back to its own page. For example, a kitchen tablet and an office tablet can both use `devices/house.json`:
 
 ```
-http://your-ha-ip:8123/local/haven/index.html?device=house&home=2
+http://your-ha-ip:8123/local/haven/index.html?device=house&home=kitchen
 http://your-ha-ip:8123/local/haven/index.html?device=house&home=4
 ```
+
+A label matches ignoring case, spaces and punctuation, so a page labelled `Living Room` answers to `home=livingroom`, `home=living-room` or `home=Living%20Room`.
 
 If both are given, the screen opens on `page` and returns to `home`. Either one is ignored if no page has that ID.
 

@@ -286,7 +286,7 @@ Users navigate between pages by swiping left/right or tapping the navigation dot
 | Property | Description |
 |----------|-------------|
 | `id` | Unique integer. Referenced by navigation actions and `default_page`. |
-| `label` | Display name shown in the navigation dot tooltip. |
+| `label` | Display name shown in the navigation dot tooltip. Also accepted by the `home=` URL parameter in place of the page ID (see [URL parameter](getting-started.md#url-parameter)). |
 | `background_image` | Path or URL to a background image (see below). |
 | `background_image_opacity` | Image brightness: `0.0` to `1.0`. |
 | `background_image_fit` | `cover` (default, may crop) or `contain` (letterbox). |
